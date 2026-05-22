@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oil Palm Yield & Derivative Simulator | Malaysian Agrotechnology</title>
+    <!-- Tailwind CSS for Modern Responsive UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Interactive Animations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- KaTeX for Flawless Mathematical LaTeX Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        harvest: {
+                            50: '#fdfbeb',
+                            100: '#fbf3c4',
+                            500: '#d9a71e',
+                            600: '#b88414',
+                            700: '#966311',
+                        },
+                        palm: {
+                            50: '#f0f9f4',
+                            100: '#dcf1e5',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            950: '#022c22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+    <!-- Header Section -->
+    <header class="bg-palm-950 text-white shadow-md border-b-4 border-harvest-500">
+        <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-3 bg-harvest-500 rounded-xl text-palm-950 shadow-inner">
+                    <i class="fa-solid fa-seedling text-3xl animate-bounce"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">SFA: Agrotech Interactive Lab</h1>
+                    <p class="text-sm text-palm-100 flex items-center gap-1">
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+                        Module: Bioscience Derivatives $f'(x)$ in Crop Lifecycles
+                    </p>
+                </div>
+            </div>
+            <div class="text-right md:border-l md:border-palm-800 md:pl-6">
+                <div class="text-xs uppercase tracking-widest text-harvest-500 font-semibold">Malaysian Agrotechnology Case Study</div>
+                <div class="text-sm font-medium text-white">Elaeis guineensis (Tenera Hybrid)</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Scientific Background, Model and Parameters (5 Cols) -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- Bioscience Scenario & Problem Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col gap-4">
+                <div class="flex items-center gap-2 text-palm-700 font-bold text-lg border-b border-slate-100 pb-3">
+                    <i class="fa-solid fa-leaf"></i>
+                    <h2>The Bioscience Problem</h2>
+                </div>
+                <div class="text-sm text-slate-600 leading-relaxed space-y-3">
+                    <p>
+                        In Malaysia, the oil palm (<em>Elaeis guineensis</em>) is a fundamental pillar of national agriculture. For an agronomist, understanding the crop’s yield curve over its 25–30 year commercial lifespan is crucial. Replanting a plantation too early wastes productive biological potential, while waiting too long reduces land efficiency as older, towering palms suffer from biological senescence and high harvesting costs.
+                    </p>
+                    <p>
+                        We model the <strong>Fresh Fruit Bunch (FFB) Yield</strong> ($Y$) in tonnes per hectare per year ($t/ha/yr$) as a function of the palm's age ($t$) in years since planting.
+                    </p>
+                    <p>
+                        The rate of change of this yield, given by the derivative <strong>$Y'(t)$</strong> ($t/ha/yr^2$), indicates whether production is accelerating, leveling off (peak yield), or decaying. Finding where $Y'(t) = 0$ identifies the precise biological peak-yield point.
+                    </p>
+                </div>
+                <div class="bg-slate-50 border-l-4 border-palm-600 p-3 rounded-r-lg text-xs text-slate-500 space-y-1">
+                    <span class="font-semibold text-slate-700 block">Source Databases Referenced:</span>
+                    <ul class="list-disc pl-4 space-y-0.5">
+                        <li><strong>Malaysian Palm Oil Board (MPOB)</strong> Crop Statistics and Replanting Guidelines.</li>
+                        <li><strong>CABI Compendium / Sawit.jl Yield Model</strong> (Teh & Cheah, PIPOC 2023).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Mathematical Modeling Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col gap-4">
+                <div class="flex items-center gap-2 text-palm-700 font-bold text-lg border-b border-slate-100 pb-3">
+                    <i class="fa-solid fa-calculator"></i>
+                    <h2>Mathematical Formulation</h2>
+                </div>
+                
+                <!-- Formulas displayed in Beautiful KaTeX -->
+                <div class="space-y-4">
+                    <div class="bg-palm-50/50 rounded-xl p-4 border border-palm-100 text-center">
+                        <span class="text-xs font-semibold text-palm-800 uppercase tracking-wider block mb-2">Yield Model Function, $Y(t)$</span>
+                        <div class="text-lg font-bold text-palm-950 overflow-x-auto py-1">
+                            $$Y(t) = A(t - 2)^2 e^{-k \cdot t}$$
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">Units: Tonnes / Hectare / Year ($t/ha/yr$), for $t \ge 3$</p>
+                    </div>
+
+                    <div class="bg-amber-50/50 rounded-xl p-4 border border-amber-100 text-center">
+                        <span class="text-xs font-semibold text-amber-800 uppercase tracking-wider block mb-2">First Derivative (Rate of Change), $Y'(t)$</span>
+                        <div class="text-lg font-bold text-amber-950 overflow-x-auto py-1">
+                            $$Y'(t) = A(t - 2)e^{-k \cdot t}\Big[2 - k(t-2)\Big]$$
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">Units: Tonnes / Hectare / $Year^2$ ($t/ha/yr^2$)</p>
+                    </div>
+                </div>
+
+                <!-- Parameters Controller -->
+                <div class="mt-2 space-y-4">
+                    <h3 class="text-sm font-semibold text-slate-700 flex items-center justify-between">
+                        <span>Interactive Bio-Parameters</span>
+                        <button id="resetParamsBtn" class="text-xs text-palm-600 hover:text-palm-700 flex items-center gap-1 transition">
+                            <i class="fa-solid fa-rotate-left"></i> Reset Presets
+                        </button>
+                    </h3>
+
+                    <!-- Soil/Management Coefficient (A) -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-600 font-medium">Yield Coefficient ($A$) - Management & Soil Quality</span>
+                            <span id="valA" class="font-bold text-palm-700 bg-palm-100 px-2 py-0.5 rounded">4.95</span>
+                        </div>
+                        <input type="range" id="inputA" min="2.0" max="8.0" step="0.05" value="4.95" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-palm-600">
+                        <p class="text-[10px] text-slate-400">Controls the height of the curve. Higher represents premium fertilizer, perfect water availability, and elite cloned seeds (e.g., Sime Darby/MPOB DX5 clonal palms).</p>
+                    </div>
+
+                    <!-- Decay Factor (k) -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-600 font-medium">Decay Factor ($k$) - Biological Senescence</span>
+                            <span id="valK" class="font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">0.25</span>
+                        </div>
+                        <input type="range" id="inputK" min="0.15" max="0.35" step="0.01" value="0.25" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                        <p class="text-[10px] text-slate-400">Controls the rate of yield peak shifting and late-stage decay. High $k$ causes rapid decline due to biological exhaustion, diseases like Ganoderma, or poor soil retention.</p>
+                    </div>
+
+                    <!-- Malaysian Scenario Presets -->
+                    <div class="space-y-2 pt-2 border-t border-slate-100">
+                        <span class="text-xs font-semibold text-slate-700 block">Malaysian Agrotechnology Scenarios:</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="applyPreset(4.95, 0.25, 'Standard Tenera')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-palm-50 hover:text-palm-700 hover:border-palm-200 transition text-left flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Standard Tenera
+                            </button>
+                            <button onclick="applyPreset(7.20, 0.22, 'MPOB Clonal Elite')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-palm-50 hover:text-palm-700 hover:border-palm-200 transition text-left flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> MPOB Clonal Elite
+                            </button>
+                            <button onclick="applyPreset(3.50, 0.28, 'Peat Soil/Water Stress')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-palm-50 hover:text-palm-700 hover:border-palm-200 transition text-left flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span> Water-logged Peat
+                            </button>
+                            <button onclick="applyPreset(4.20, 0.32, 'Ganoderma Infection')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-palm-50 hover:text-palm-700 hover:border-palm-200 transition text-left flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span> Fungal Senescence
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Column: Interactive Plots & Click Evaluation Dashboard (7 Cols) -->
+        <section class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- Graph Visualization Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col gap-4 relative overflow-hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 gap-2">
+                    <div class="flex items-center gap-2 text-palm-700 font-bold text-lg">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <h2>Yield Curve & Rate of Change ($f(x)$ vs $f'(x)$)</h2>
+                    </div>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full flex items-center gap-1">
+                        <i class="fa-solid fa-info-circle text-palm-600"></i> Click chart to calculate dynamic rate of change!
+                    </span>
+                </div>
+
+                <!-- Custom Interactive Alert Banner for Active Preset -->
+                <div id="activePresetBanner" class="hidden text-xs bg-palm-50 text-palm-800 px-3 py-2 rounded-lg border border-palm-150 flex justify-between items-center">
+                    <span>Active Simulation: <strong id="activePresetName">Standard Tenera</strong></span>
+                    <button onclick="dismissPresetBanner()" class="text-palm-400 hover:text-palm-600"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <!-- Chart Canvas Container -->
+                <div class="relative w-full h-[320px] md:h-[380px]">
+                    <canvas id="yieldChart"></canvas>
+                </div>
+
+                <!-- Chart Legends & Details -->
+                <div class="flex justify-center gap-6 text-xs font-medium pt-2">
+                    <span class="flex items-center gap-1.5 text-palm-700">
+                        <span class="w-3 h-0.5 border-t-4 border-palm-600 inline-block"></span> FFB Yield, $Y(t)$ (t/ha/yr)
+                    </span>
+                    <span class="flex items-center gap-1.5 text-amber-600">
+                        <span class="w-3 h-0.5 border-t-4 border-amber-500 inline-block"></span> Rate of Change, $Y'(t)$ ($t/ha/yr^2$)
+                    </span>
+                    <span class="flex items-center gap-1.5 text-blue-500">
+                        <span class="w-3 h-0.5 border-t-2 border-dashed border-blue-500 inline-block"></span> Tangent Line (Derivative Slope)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Click Evaluation Dashboard / Explainer -->
+            <div id="evalPanel" class="bg-gradient-to-br from-palm-950 to-emerald-950 text-white rounded-2xl shadow-xl p-6 relative overflow-hidden transition-all duration-300 transform">
+                <div class="absolute -right-8 -bottom-8 text-white/5 text-9xl">
+                    <i class="fa-solid fa-circle-nodes"></i>
+                </div>
+                
+                <div class="relative z-10 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-white/10 pb-4 gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="p-1.5 bg-harvest-500 rounded-lg text-palm-950"><i class="fa-solid fa-wand-magic-sparkles text-sm"></i></span>
+                            <h3 class="font-bold text-lg text-white">Interactive Agronomist Evaluation</h3>
+                        </div>
+                        <div>
+                            <span class="text-xs bg-white/15 text-white border border-white/20 px-3 py-1 rounded-full flex items-center gap-1.5">
+                                Age Selected: <strong id="evalAgeVal" class="text-harvest-400 text-sm">10.0</strong> years
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Age Slider for Alternative Control -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs text-emerald-100">
+                            <span>Adjust Evaluated Age Dynamically:</span>
+                            <span>Scale: Year 3 (Mature) to Year 25 (Senescence)</span>
+                        </div>
+                        <input type="range" id="evalAgeSlider" min="3.0" max="25.0" step="0.5" value="10.0" class="w-full h-2 bg-emerald-900 rounded-lg appearance-none cursor-pointer accent-harvest-500">
+                    </div>
+
+                    <!-- Calculated Outputs -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Yield Y(t) output -->
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/10 space-y-1">
+                            <div class="text-xs text-emerald-200/80 uppercase font-semibold">Predicted FFB Yield</div>
+                            <div class="flex items-baseline gap-2">
+                                <span id="outYield" class="text-3xl font-extrabold text-harvest-400">26.0</span>
+                                <span class="text-xs text-slate-300">tonnes / ha / year</span>
+                            </div>
+                            <div class="text-[11px] text-slate-300 font-mono">Formula calculation: $Y(t)$ evaluated</div>
+                        </div>
+
+                        <!-- Derivative Y'(t) output -->
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/10 space-y-1">
+                            <div class="text-xs text-amber-200/80 uppercase font-semibold">Instantaneous Growth Rate ($Y'(t)$)</div>
+                            <div class="flex items-baseline gap-2">
+                                <span id="outRate" class="text-3xl font-extrabold text-white">0.00</span>
+                                <span class="text-xs text-slate-300">tonnes / ha / year²</span>
+                            </div>
+                            <div class="text-[11px] text-slate-300 font-mono">Derivative slope: $dY/dt$ at current age</div>
+                        </div>
+                    </div>
+
+                    <!-- Layman's Agronomy Breakdown -->
+                    <div class="bg-white/5 border border-white/10 rounded-xl p-5 space-y-3">
+                        <div class="flex items-center gap-2">
+                            <i id="indicatorIcon" class="fa-solid fa-arrow-trend-up text-harvest-400 text-lg"></i>
+                            <h4 id="indicatorTitle" class="font-bold text-base text-harvest-400">Peak Yield Achieved!</h4>
+                        </div>
+                        <p id="indicatorDesc" class="text-sm text-slate-200 leading-relaxed">
+                            At Year 10.0, the palm is at its absolute physiological peak under the current growth parameters. The rate of change of the yield is exactly zero ($Y'(t) = 0$). Fertilization should focus on maintaining canopy volume and high female inflorescence sex ratio to sustain this optimal level of fruit production.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-slate-400 py-8 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
+            <p>&copy; 2026 Agrotechnology Interactive Lab Simulator. Built for Malaysian Bioscience Majors.</p>
+            <div class="flex gap-4">
+                <span class="hover:text-white transition cursor-pointer"><i class="fa-solid fa-book-open"></i> SFA Agrotech Syllabus</span>
+                <span class="hover:text-white transition cursor-pointer"><i class="fa-solid fa-database"></i> MPOB Crop Yield Models</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- App Logic Script -->
+    <script>
+        // Parameters
+        let A = 4.95;
+        let k = 0.25;
+        let activeAge = 10.0;
+        let activeScenarioName = "";
+
+        // UI elements
+        const inputA = document.getElementById('inputA');
+        const inputK = document.getElementById('inputK');
+        const valA = document.getElementById('valA');
+        const valK = document.getElementById('valK');
+        
+        const evalAgeSlider = document.getElementById('evalAgeSlider');
+        const evalAgeVal = document.getElementById('evalAgeVal');
+        const outYield = document.getElementById('outYield');
+        const outRate = document.getElementById('outRate');
+        
+        const activePresetBanner = document.getElementById('activePresetBanner');
+        const activePresetName = document.getElementById('activePresetName');
+        
+        const indicatorIcon = document.getElementById('indicatorIcon');
+        const indicatorTitle = document.getElementById('indicatorTitle');
+        const indicatorDesc = document.getElementById('indicatorDesc');
+        
+        const resetParamsBtn = document.getElementById('resetParamsBtn');
+
+        // Functions representing Y(t) and its analytical derivative Y'(t)
+        function getY(t, A_val = A, k_val = k) {
+            if (t < 2) return 0; // The math model assumes mature harvest from year 3+
+            return A_val * Math.pow(t - 2, 2) * Math.exp(-k_val * t);
+        }
+
+        function getDY(t, A_val = A, k_val = k) {
+            if (t < 2) return 0;
+            // Analytic derivative: Y'(t) = A * (t - 2) * e^{-k * t} * [2 - k * (t - 2)]
+            return A_val * (t - 2) * Math.exp(-k_val * t) * (2 - k_val * (t - 2));
+        }
+
+        // Generate data arrays for Chart.js
+        function generateChartData() {
+            const labels = [];
+            const yieldData = [];
+            const derivativeData = [];
+            
+            // Loop from age 3 to 25 with 0.5 year step increments
+            for (let t = 3.0; t <= 25.0; t += 0.5) {
+                labels.push(t.toFixed(1));
+                yieldData.push(getY(t));
+                derivativeData.push(getDY(t));
+            }
+            return { labels, yieldData, derivativeData };
+        }
+
+        // Generate dynamic dataset of tangent line at selected age point
+        function getTangentDataset(t_c) {
+            const data = [];
+            const y_c = getY(t_c);
+            const dy_c = getDY(t_c);
+            
+            // Tangent equation: T(t) = dy_c * (t - t_c) + y_c
+            // Plot tangent line visual over a short interval [t_c - 2.5, t_c + 2.5]
+            for (let t = 3.0; t <= 25.0; t += 0.5) {
+                if (t >= t_c - 2.5 && t <= t_c + 2.5) {
+                    data.push({ x: t.toFixed(1), y: dy_c * (t - t_c) + y_c });
+                } else {
+                    data.push({ x: t.toFixed(1), y: null }); // Don't render line outside window
+                }
+            }
+            return data;
+        }
+
+        // Initialize Chart.js
+        let yieldChart;
+        function initChart() {
+            const chartData = generateChartData();
+            const tangentData = getTangentDataset(activeAge);
+            
+            const ctx = document.getElementById('yieldChart').getContext('2d');
+            yieldChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [
+                        {
+                            label: "FFB Yield Y(t) (t/ha/yr)",
+                            data: chartData.yieldData,
+                            borderColor: '#16a34a', // Palm Green
+                            backgroundColor: 'rgba(22, 163, 74, 0.05)',
+                            fill: true,
+                            tension: 0.3,
+                            borderWidth: 3,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: "Rate of Change Y'(t) (t/ha/yr²)",
+                            data: chartData.derivativeData,
+                            borderColor: '#f59e0b', // Amber
+                            backgroundColor: 'transparent',
+                            tension: 0.3,
+                            borderWidth: 2.5,
+                            borderDash: [5, 5],
+                            yAxisID: 'y2'
+                        },
+                        {
+                            label: "Tangent Slope line",
+                            data: tangentData.map(d => d.y),
+                            borderColor: '#3b82f6', // Bright Blue
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            borderDash: [2, 2],
+                            fill: false,
+                            yAxisID: 'y'
+                        },
+                        // Indicator dot at active evaluation point
+                        {
+                            label: "Active Point Y(t)",
+                            data: chartData.labels.map(l => parseFloat(l) === activeAge ? getY(activeAge) : null),
+                            borderColor: '#3b82f6',
+                            backgroundColor: '#3b82f6',
+                            pointRadius: 8,
+                            pointHoverRadius: 10,
+                            showLine: false,
+                            yAxisID: 'y'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false // We use custom interactive HTML legend
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y.toFixed(2);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Oil Palm Age (Years since planting)',
+                                color: '#334155',
+                                font: {
+                                    size: 11,
+                                    weight: '600'
+                                }
+                            },
+                            grid: {
+                                color: '#f1f5f9'
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'FFB Yield (Tonnes / Ha / Year)',
+                                color: '#166534',
+                                font: {
+                                    size: 11,
+                                    weight: '600'
+                                }
+                            },
+                            min: 0,
+                            max: 35,
+                            grid: {
+                                color: '#e2e8f0'
+                            }
+                        },
+                        y2: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: "Rate of Change Y'(t) (t/ha/yr²)",
+                                color: '#b45309',
+                                font: {
+                                    size: 11,
+                                    weight: '600'
+                                }
+                            },
+                            min: -5,
+                            max: 10,
+                            grid: {
+                                drawOnChartArea: false // only want grid lines of the left axis
+                            }
+                        }
+                    },
+                    onClick: (e) => {
+                        const points = yieldChart.getElementsAtEventForMode(e, 'nearest', { intersect: false }, true);
+                        if (points.length > 0) {
+                            const index = points[0].index;
+                            const labelAge = parseFloat(yieldChart.data.labels[index]);
+                            updateActiveAge(labelAge);
+                        }
+                    }
+                }
+            });
+        }
+
+        // Apply a biological preset
+        function applyPreset(presetA, presetK, scenarioName) {
+            A = presetA;
+            k = presetK;
+            activeScenarioName = scenarioName;
+            
+            // Update sliders UI
+            inputA.value = A;
+            valA.textContent = A.toFixed(2);
+            inputK.value = k;
+            valK.textContent = k.toFixed(2);
+            
+            // Update Active Preset Banner
+            activePresetBanner.classList.remove('hidden');
+            activePresetName.textContent = scenarioName;
+
+            updateChartData();
+            calculateAndExplain();
+        }
+
+        // Dismiss the active preset banner
+        function dismissPresetBanner() {
+            activePresetBanner.classList.add('hidden');
+            activeScenarioName = "";
+        }
+
+        // Re-read parameters and refresh graph/data
+        function updateChartData() {
+            const updated = generateChartData();
+            yieldChart.data.labels = updated.labels;
+            yieldChart.data.datasets[0].data = updated.yieldData;
+            yieldChart.data.datasets[1].data = updated.derivativeData;
+            
+            // Tangent Line
+            const tangentData = getTangentDataset(activeAge);
+            yieldChart.data.datasets[2].data = tangentData.map(d => d.y);
+            
+            // Indicator point
+            yieldChart.data.datasets[3].data = updated.labels.map(l => parseFloat(l) === activeAge ? getY(activeAge) : null);
+            
+            yieldChart.update();
+        }
+
+        // Update evaluated age from click or slider
+        function updateActiveAge(newAge) {
+            activeAge = Math.min(Math.max(parseFloat(newAge), 3.0), 25.0);
+            evalAgeSlider.value = activeAge;
+            evalAgeVal.textContent = activeAge.toFixed(1);
+            
+            // Update tangent line and point on chart
+            const labels = yieldChart.data.labels;
+            const tangentData = getTangentDataset(activeAge);
+            yieldChart.data.datasets[2].data = tangentData.map(d => d.y);
+            yieldChart.data.datasets[3].data = labels.map(l => parseFloat(l) === activeAge ? getY(activeAge) : null);
+            yieldChart.update('none'); // Update smoothly without full animation reset
+            
+            calculateAndExplain();
+        }
+
+        // Calculate numerical outputs & produce customized Agrotechnology explanation
+        function calculateAndExplain() {
+            const currentY = getY(activeAge);
+            const currentDY = getDY(activeAge);
+
+            outYield.textContent = currentY.toFixed(2);
+            outRate.textContent = (currentDY >= 0 ? "+" : "") + currentDY.toFixed(2);
+
+            // Layman explanation generation based on derivative properties
+            let iconClass = "fa-solid fa-arrow-trend-up text-emerald-400";
+            let title = "";
+            let description = "";
+
+            if (currentDY > 0.5) {
+                iconClass = "fa-solid fa-arrow-trend-up text-emerald-400 text-xl animate-pulse";
+                title = "Rapid Production Growth Phase ($Y'(t) > 0$)";
+                description = `At Year ${activeAge.toFixed(1)}, the oil palm tree is experiencing highly active vegetative and structural expansion. FFB yield is increasing significantly at a rate of <strong>${currentDY.toFixed(2)} tonnes per hectare every year</strong>. <br><br><span class='text-harvest-400 font-bold'>Agronomist Tip:</span> This is the ideal window to apply optimal potash and nitrogen-rich compound fertilizers. The positive derivative tells us that any nutrient input is directly accelerating yield growth. Prevent leaf pruning to keep Leaf Area Index (LAI) maximized.`;
+            } else if (Math.abs(currentDY) <= 0.5) {
+                iconClass = "fa-solid fa-scale-balanced text-harvest-400 text-xl";
+                title = "Optimal Maturity Peak ($Y'(t) \\approx 0$)";
+                // Calculate theoretical mathematical peak
+                const mathPeak = (2.0 / k) + 2.0;
+                description = `At Year ${activeAge.toFixed(1)}, the plantation has hit its highest physiological productivity equilibrium, yielding <strong>${currentY.toFixed(2)} t/ha/yr</strong>. The rate of change is effectively near zero ($Y'(t) = ${currentDY.toFixed(2)}$), meaning the curve is perfectly flat here. <br><br><span class='text-harvest-400 font-bold'>Agronomist Tip:</span> The biological peak capacity occurs at exactly <strong>Year ${mathPeak.toFixed(1)}</strong> for this plantation model. Focus management fully on crop protection against pests like rhinoceros beetles (<em>Oryctes rhinoceros</em>) and ensuring high harvest round cycles (every 10-14 days) to prevent overripe fruit loss.`;
+            } else {
+                iconClass = "fa-solid fa-arrow-trend-down text-red-400 text-xl";
+                title = "Biological Decay & Senescence Phase ($Y'(t) < 0$)";
+                description = `At Year ${activeAge.toFixed(1)}, the crop has entered biological decline. Yield is dropping at a rate of <strong>${Math.abs(currentDY).toFixed(2)} tonnes per hectare every year</strong>. This biological decay is caused by old-age senescence, trunk height exceeding 10-12 meters (drastically reducing harvesting speed and efficiency), and decreasing leaf surface area. <br><br><span class='text-harvest-400 font-bold'>Agronomist Tip:</span> The negative derivative signifies diminishing returns. When the yield drop rate is high ($Y'(t) \\ll 0$) or absolute yield falls below a commercial threshold (e.g., < 15 t/ha), it triggers the <strong>Economic Replanting Threshold</strong>. Agrotechnologists must plan clean-clearing, trunk shredding (to avoid beetle breeding), and replanting with premium young clones.`;
+            }
+
+            indicatorIcon.className = iconClass;
+            indicatorTitle.innerHTML = title;
+            indicatorDesc.innerHTML = description;
+
+            // Re-render LaTeX expressions in the dynamically generated description
+            if (window.renderMathInElement) {
+                renderMathInElement(document.getElementById('evalPanel'));
+            }
+        }
+
+        // Hook up interactive events
+        window.addEventListener('DOMContentLoaded', () => {
+            // Render original equations and components with KaTeX once body is parsed and ready
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body);
+            }
+
+            initChart();
+            calculateAndExplain();
+
+            // Silder event listeners
+            inputA.addEventListener('input', () => {
+                A = parseFloat(inputA.value);
+                valA.textContent = A.toFixed(2);
+                dismissPresetBanner();
+                updateChartData();
+                calculateAndExplain();
+            });
+
+            inputK.addEventListener('input', () => {
+                k = parseFloat(inputK.value);
+                valK.textContent = k.toFixed(2);
+                dismissPresetBanner();
+                updateChartData();
+                calculateAndExplain();
+            });
+
+            evalAgeSlider.addEventListener('input', () => {
+                const targetAge = parseFloat(evalAgeSlider.value);
+                updateActiveAge(targetAge);
+            });
+
+            resetParamsBtn.addEventListener('click', () => {
+                applyPreset(4.95, 0.25, 'Standard Tenera');
+            });
+        });
+    </script>
+</body>
+</html>
